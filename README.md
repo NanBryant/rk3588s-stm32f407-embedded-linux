@@ -118,4 +118,3 @@ LOCALVERSION=-rockchip-rk3588
 
 The kernel source, configuration, toolchain and generated
 artifacts must be kept consistent.
-

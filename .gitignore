@@ -1,0 +1,41 @@
+# Linux kernel module build artifacts
+*.o
+*.ko
+*.mod
+*.mod.c
+*.mod.o
+*.order
+*.symvers
+.*.cmd
+.tmp_versions/
+Module.symvers
+modules.order
+
+# Generated device tree binaries
+*.dtb
+*.dtbo
+
+# Firmware build artifacts
+*.elf
+*.hex
+*.bin
+
+# Build outputs
+build/
+output/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# IDE and editor
+.vscode/
+*.swp
+*~
+
+# Logs
+*.log
+
+# OS
+.DS_Store

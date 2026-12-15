@@ -45,3 +45,4 @@ __pycache__/
 /tests/functional/rkchar_poll_test
 /tests/functional/rkchar_ioctl_test
 /tests/stress/rkchar_concurrent_test
+/tests/functional/gpio_button_test

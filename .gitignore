@@ -39,3 +39,9 @@ __pycache__/
 
 # OS
 .DS_Store
+
+# Cross-compiled test executables
+/tests/functional/rkchar_v4_test
+/tests/functional/rkchar_poll_test
+/tests/functional/rkchar_ioctl_test
+/tests/stress/rkchar_concurrent_test

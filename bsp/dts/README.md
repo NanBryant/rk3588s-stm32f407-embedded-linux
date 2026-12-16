@@ -33,3 +33,22 @@
 应用补丁后，编译Orange Pi 5 Pro对应的DTB。
 
 不要直接覆盖其他开发板的设备树文件。
+
+## MPU6500 IIO Driver
+
+设备树补丁：
+0002-add-mpu6500-iio-dts.patch
+
+硬件配置：
+
+- I2C1_M4
+- I2C Address: 0x68
+- SDA: Pin3
+- SCL: Pin5
+- INT: Pin13（GPIO4_B3）
+- Interrupt: Rising Edge
+
+设备树compatible：
+nanbryant,rk-mpu6500
+
+该补丁在0001补丁基础上应用，保留原有OLED及GPIO按键配置。

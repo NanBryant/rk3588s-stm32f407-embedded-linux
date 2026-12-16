@@ -1,0 +1,35 @@
+--- a/arch/arm64/boot/dts/rockchip/rk3588s-orangepi-5-pro.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3588s-orangepi-5-pro.dts
+@@ -724,6 +724,19 @@
+ 
+         status = "okay";
+     };
++
++	mpu6500: imu@68 {
++		compatible = "nanbryant,rk-mpu6500";
++		reg = <0x68>;
++
++		pinctrl-names = "default";
++		pinctrl-0 = <&mpu6500_irq_pin>;
++
++		interrupt-parent = <&gpio4>;
++		interrupts = <RK_PB3 IRQ_TYPE_EDGE_RISING>;
++
++		status = "okay";
++	};
+ };
+ 
+ &i2c2 {
+@@ -906,6 +919,12 @@
+         };
+     };
+ 
++	mpu6500 {
++	mpu6500_irq_pin: mpu6500-irq-pin {
++		rockchip,pins = <4 RK_PB3 RK_FUNC_GPIO &pcfg_pull_down>;
++	};
++};
++
+ };
+ 
+ &pwm2 {

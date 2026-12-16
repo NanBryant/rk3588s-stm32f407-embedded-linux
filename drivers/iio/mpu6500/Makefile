@@ -1,0 +1,1 @@
+obj-m += rk_mpu6500.o

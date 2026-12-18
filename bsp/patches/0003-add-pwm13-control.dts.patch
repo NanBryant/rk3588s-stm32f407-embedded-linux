@@ -1,0 +1,34 @@
+--- a/arch/arm64/boot/dts/rockchip/rk3588s-orangepi-5-pro.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3588s-orangepi-5-pro.dts
+@@ -38,6 +38,20 @@
+ 	};
+ 
+ 
++	/* PWM控制设备 */
++	pwm-control {
++		compatible = "nanbryant,rk3588s-pwm-control";
++
++		/* 使用PWM13的通道0，周期1ms，正向极性 */
++		pwms = <&pwm13 0 1000000 0>;
++
++		/* 驱动通过该名称申请PWM资源 */
++		pwm-names = "out";
++
++		status = "okay";
++	};
++
++
+ 	backlight: backlight {
+ 		compatible = "pwm-backlight";
+ 		pwms = <&pwm6 0 25000 0>;
+@@ -1121,3 +1135,10 @@
+ 	assigned-clock-rates = <200000000>;
+ 	num-cs = <2>;
+ };
++
++/* PWM13_M2，对应40Pin接口的Pin7 */
++&pwm13 {
++    pinctrl-names = "active";
++    pinctrl-0 = <&pwm13m2_pins>;
++    status = "okay";
++};

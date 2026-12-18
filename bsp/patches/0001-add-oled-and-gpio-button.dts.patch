@@ -1,11 +1,10 @@
-diff --git a/arch/arm64/boot/dts/rockchip/rk3588s-orangepi-5-pro.dts b/arch/arm64/boot/dts/rockchip/rk3588s-orangepi-5-pro.dts
-index 4fa91aaa3..f084d067a 100644
 --- a/arch/arm64/boot/dts/rockchip/rk3588s-orangepi-5-pro.dts
 +++ b/arch/arm64/boot/dts/rockchip/rk3588s-orangepi-5-pro.dts
-@@ -25,6 +25,18 @@ / {
+@@ -24,6 +24,19 @@
+ / {
  	model = "RK3588S OPi 5 Pro";
  	compatible = "rockchip,rk3588s-orangepi-5-pro", "rockchip,rk3588";
- 	
++	
 +
 +	rk3588s_gpio_button: gpio-button {
 +    compatible = "nanbryant,rk3588s-gpio-button";
@@ -16,32 +15,41 @@ index 4fa91aaa3..f084d067a 100644
 +    pinctrl-0 = <&rk3588s_button_pins>;
 +
 +    status = "okay";
-+};
++	};
 +
+ 
  	backlight: backlight {
  		compatible = "pwm-backlight";
- 		pwms = <&pwm6 0 25000 0>;
-@@ -277,6 +289,7 @@ wireless_wlan: wireless-wlan {
+@@ -276,13 +289,14 @@
+ 		WIFI,poweren_gpio = <&gpio0 RK_PD0 GPIO_ACTIVE_HIGH>;
  		status = "okay";
  	};
- 	
-+	 	leds: gpio-leds {
+-
++	
++  	
+ 	leds: gpio-leds {
  		compatible = "gpio-leds";
  		pinctrl-names = "default";
-@@ -296,8 +309,12 @@ green_led@2 {
+ 		pinctrl-0 =<&leds_rgb>;
+ 		status = "okay";
+-
++	
+ 		blue_led@1 {
+ 			gpios = <&gpio1 RK_PC6 GPIO_ACTIVE_HIGH>;
+ 			label = "blue_led";
+@@ -296,7 +310,11 @@
  			linux,default-trigger = "heartbeat";
  			linux,default-trigger-delay-ms = <0>;
  		};
 +	
 +
  	};
- 		
++		
 +	
-+
+ 
  	fan: pwm-fan {
  		compatible = "pwm-fan";
- 		#cooling-cells = <2>;
-@@ -686,6 +703,29 @@ regulator-state-mem {
+@@ -686,6 +704,29 @@
  	};
  };
  
@@ -71,7 +79,7 @@ index 4fa91aaa3..f084d067a 100644
  &i2c2 {
  	status = "okay";
  	pinctrl-names = "default";
-@@ -857,6 +897,15 @@ leds_rgb: leds-rgb {
+@@ -857,6 +898,15 @@
  					<1 RK_PC2 RK_FUNC_GPIO &pcfg_pull_none>;
  		};
  	};

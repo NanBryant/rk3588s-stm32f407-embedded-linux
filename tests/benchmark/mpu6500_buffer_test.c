@@ -20,6 +20,7 @@
 struct stats {
 	unsigned long long count;
 	unsigned long long missed;
+	unsigned long long peak_after;
 
 	int64_t first;
 	int64_t last;
@@ -35,15 +36,26 @@ static volatile sig_atomic_t stopped;
 /* 信号处理函数只设置退出标志 */
 static void stop_capture(int sig)
 {
-	(void)sig;
-	stopped = 1;
+	if (!stopped)
+		stopped = sig;
+}
+
+/* 清理阶段仍可能收到信号，不让 EINTR 跳过关闭或读回。 */
+static int open_attr(int dir, const char *attr, int flags)
+{
+	int fd;
+
+	do {
+		fd = openat(dir, attr, flags);
+	} while (fd < 0 && errno == EINTR);
+	return fd;
 }
 
 /* 读取IIO sysfs属性，去掉末尾换行符 */
 static int read_attr(int dir, const char *attr,
 		     char *buf, size_t size)
 {
-	int fd = openat(dir, attr, O_RDONLY);
+	int fd = open_attr(dir, attr, O_RDONLY);
 	ssize_t n;
 
 	if (fd < 0) {
@@ -51,7 +63,9 @@ static int read_attr(int dir, const char *attr,
 		return -1;
 	}
 
-	n = read(fd, buf, size - 1);
+	do {
+		n = read(fd, buf, size - 1);
+	} while (n < 0 && errno == EINTR);
 	if (n <= 0) {
 		if (n == 0)
 			errno = EIO;
@@ -73,7 +87,7 @@ static int read_attr(int dir, const char *attr,
 static int write_attr(int dir, const char *attr,
 		      const char *value)
 {
-	int fd = openat(dir, attr, O_WRONLY);
+	int fd = open_attr(dir, attr, O_WRONLY);
 	size_t size = strlen(value);
 	ssize_t n;
 
@@ -82,7 +96,9 @@ static int write_attr(int dir, const char *attr,
 		return -1;
 	}
 
-	n = write(fd, value, size);
+	do {
+		n = write(fd, value, size);
+	} while (n < 0 && errno == EINTR);
 
 	if (n != (ssize_t)size) {
 		if (n >= 0)
@@ -187,14 +203,14 @@ static int decode_be16(const unsigned char *p)
 	       value - 0x10000 : value;
 }
 
-/* 时间戳位于偏移16处，采用当前ARM64系统的字节序 */
+/* 与 check_layout 要求的 le:s64/64>>0 一致，允许在其他宿主机回放。 */
 static int64_t decode_timestamp(const unsigned char *frame)
 {
-	int64_t ts;
+	uint64_t ts = 0;
 
-	memcpy(&ts, frame + 16, sizeof(ts));
-
-	return ts;
+	for (int i = 7; i >= 0; i--)
+		ts = (ts << 8) | frame[16 + i];
+	return ts > INT64_MAX ? -1 : (int64_t)ts;
 }
 
 /* 获取单调时钟，用于限制测试时长 */
@@ -237,8 +253,10 @@ static int record_sample(struct stats *s, int64_t ts,
 		if (s->count == 1 || dt < s->min_ms)
 			s->min_ms = dt;
 
-		if (s->count == 1 || dt > s->max_ms)
+		if (s->count == 1 || dt > s->max_ms) {
 			s->max_ms = dt;
+			s->peak_after = s->count;
+		}
 
 		/* 根据采样间隔估算可能漏采的帧数 */
 		periods = llround(dt / period_ms);
@@ -254,17 +272,84 @@ static int record_sample(struct stats *s, int64_t ts,
 	return 0;
 }
 
+static int supported_rate(double rate)
+{
+	return rate == 100 || rate == 125 || rate == 200 || rate == 250;
+}
+
+/* 回放和在线采集共用统计，回放不输出宿主机读取文件的速度。 */
+static void print_stats(const struct stats *s, double rate)
+{
+	printf("Target rate       : %.0f Hz\n", rate);
+	printf("Received frames   : %llu\n", s->count);
+	printf("Timestamp rate    : %.2f Hz\n",
+	       (s->count - 1) * 1e9 / (s->last - s->first));
+	printf("Mean interval     : %.3f ms\n", s->mean_ms);
+	printf("Min / Max interval: %.3f / %.3f ms\n",
+	       s->min_ms, s->max_ms);
+	printf("Peak after frame  : %llu\n", s->peak_after);
+	printf("Interval stddev   : %.3f ms\n",
+	       sqrt(fmax(0, s->m2 / (s->count - 1))));
+	printf("Estimated missing : %llu\n", s->missed);
+}
+
+static int replay(const char *freq)
+{
+	unsigned char frame[FRAME_BYTES];
+	struct stats s = {0};
+	char *end;
+	double rate = strtod(freq, &end);
+	size_t n;
+
+	if (*end || !supported_rate(rate)) {
+		fprintf(stderr, "replay rate must be 100, 125, 200 or 250\n");
+		return 1;
+	}
+	while ((n = fread(frame, 1, sizeof(frame), stdin)) == sizeof(frame))
+		if (record_sample(&s, decode_timestamp(frame), 1000.0 / rate))
+			return 1;
+	if (ferror(stdin) || n || s.count < 2) {
+		fprintf(stderr, "need at least two complete 24-byte scans\n");
+		return 1;
+	}
+	print_stats(&s, rate);
+	return 0;
+}
+
+/* 关闭 buffer 后逐个读出本次统计，保留对未提供诊断的旧驱动的兼容。 */
+static int report_driver(int dir)
+{
+	static const char *const names[] = {
+		"diag_irqs", "diag_handlers", "diag_read_errors",
+		"diag_push_errors", "diag_pushed", "diag_max_irq_gap_ns",
+		"diag_max_thread_lag_ns", "diag_max_read_ns"
+	};
+	char buf[64];
+
+	if (faccessat(dir, names[0], F_OK, 0) && errno == ENOENT) {
+		puts("Driver counters unavailable");
+		return 0;
+	}
+	for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+		if (read_attr(dir, names[i], buf, sizeof(buf)))
+			return -1;
+		printf("%s=%s\n", names[i], buf);
+	}
+	return 0;
+}
+
 int main(int argc, char **argv)
 {
 	char sys_path[128], dev_path[64], *end;
 	int dir = -1, fd = -1;
 	int enabled = 0, ret = 1;
+	FILE *save = NULL;
 	long seconds;
 
 	double rate, accel_scale, gyro_scale;
 	double period_ms;
 
-	int64_t start, now, deadline;
+	int64_t start = 0, now = 0, deadline;
 
 	unsigned char buf[FRAME_BYTES * BATCH_FRAMES];
 
@@ -273,15 +358,19 @@ int main(int argc, char **argv)
 		.sa_handler = stop_capture,
 	};
 
-	/* 参数为IIO设备名称和采集时长 */
-	if (argc != 3 ||
+	if (argc == 3 && !strcmp(argv[1], "--replay"))
+		return replay(argv[2]);
+
+	/* 第三个参数可选，原样保留完整扫描帧。 */
+	if ((argc != 3 && argc != 4) ||
 	    strncmp(argv[1], "iio:device", 10) ||
 	    strlen(argv[1]) >= 32 ||
 	    !argv[1][10] ||
 	    strspn(argv[1] + 10, "0123456789") !=
 	    strlen(argv[1] + 10)) {
 		fprintf(stderr,
-			"Usage: %s iio:deviceN seconds\n", argv[0]);
+			"Usage: %s iio:deviceN seconds [new-file]\n"
+			"       %s --replay Hz < scans.bin\n", argv[0], argv[0]);
 		return 1;
 	}
 
@@ -289,8 +378,8 @@ int main(int argc, char **argv)
 	seconds = strtol(argv[2], &end, 10);
 
 	if (errno || end == argv[2] || *end ||
-	    seconds < 1 || seconds > 300) {
-		fprintf(stderr, "seconds must be 1..300\n");
+	    seconds < 1 || seconds > 1800) {
+		fprintf(stderr, "seconds must be 1..1800\n");
 		return 1;
 	}
 
@@ -319,8 +408,7 @@ int main(int argc, char **argv)
 	    read_number(dir, "in_anglvel_scale", &gyro_scale) < 0)
 		goto out;
 
-	if (rate != 100 && rate != 125 &&
-	    rate != 200 && rate != 250) {
+	if (!supported_rate(rate)) {
 		fprintf(stderr, "unexpected sampling frequency\n");
 		goto out;
 	}
@@ -334,13 +422,29 @@ int main(int argc, char **argv)
 		goto out;
 	}
 
-	/* 捕获Ctrl+C和终止信号 */
+	/* 终端断开或下游退出时也要先关闭本轮 buffer。 */
 	sigemptyset(&sa.sa_mask);
 
 	if (sigaction(SIGINT, &sa, NULL) < 0 ||
-	    sigaction(SIGTERM, &sa, NULL) < 0) {
+	    sigaction(SIGTERM, &sa, NULL) < 0 ||
+	    sigaction(SIGHUP, &sa, NULL) < 0 ||
+	    sigaction(SIGPIPE, &sa, NULL) < 0) {
 		perror("sigaction");
 		goto out;
+	}
+
+	/* 让管道断开在采集期间可见，避免等到进程退出才刷新。 */
+	if (setvbuf(stdout, NULL, _IOLBF, 0)) {
+		fprintf(stderr, "cannot set line buffering\n");
+		goto out;
+	}
+
+	if (argc == 4) {
+		save = fopen(argv[3], "wbx");
+		if (!save) {
+			perror(argv[3]);
+			goto out;
+		}
 	}
 
 	/* 由程序开启Buffer，避免提前积累旧数据 */
@@ -349,6 +453,8 @@ int main(int argc, char **argv)
 		goto out;
 
 	enabled = 1;
+	if (expect_attr(dir, "buffer/enable", "1") < 0)
+		goto out;
 
 	start = monotonic_ns();
 	if (start < 0) {
@@ -362,7 +468,7 @@ int main(int argc, char **argv)
 	       rate, seconds);
 
 	/* 持续读取IIO Buffer */
-	while (!stopped) {
+	while (!stopped && !ferror(stdout)) {
 		struct pollfd pfd = {
 			.fd = fd,
 			.events = POLLIN,
@@ -419,6 +525,11 @@ int main(int argc, char **argv)
 			goto out;
 		}
 
+		if (save && fwrite(buf, 1, n, save) != (size_t)n) {
+			perror("save scans");
+			goto out;
+		}
+
 		for (ssize_t off = 0; off < n; off += FRAME_BYTES) {
 			const unsigned char *frame = buf + off;
 			int64_t ts = decode_timestamp(frame);
@@ -443,45 +554,25 @@ int main(int argc, char **argv)
 	}
 
 	now = monotonic_ns();
-
-	if (now <= start || s.count < 2) {
-		fprintf(stderr, "not enough valid samples\n");
-		goto out;
-	}
-
-	/* 输出最终统计结果 */
-	printf("\n===== Capture result%s =====\n",
-	       stopped ? " (interrupted)" : "");
-
-	printf("Target rate       : %.0f Hz\n", rate);
-	printf("Received frames   : %llu\n", s.count);
-
-	printf("Elapsed wall time : %.3f s\n",
-	       (now - start) / 1e9);
-
-	printf("Timestamp rate    : %.2f Hz\n",
-	       (s.count - 1) * 1e9 / (s.last - s.first));
-
-	printf("Receive rate      : %.2f frames/s\n",
-	       s.count * 1e9 / (now - start));
-
-	printf("Mean interval     : %.3f ms\n", s.mean_ms);
-
-	printf("Min / Max interval: %.3f / %.3f ms\n",
-	       s.min_ms, s.max_ms);
-
-	printf("Interval stddev   : %.3f ms\n",
-	       sqrt(fmax(0, s.m2 / (s.count - 1))));
-
-	printf("Estimated missing : %llu\n", s.missed);
-
 	ret = 0;
 
 out:
-	/* 正常退出或异常退出时统一关闭Buffer */
-	if (enabled &&
-	    write_attr(dir, "buffer/enable", "0\n") < 0)
+	/* 打印统计前停止采集，避免慢终端在测量结束后继续积累数据。 */
+	if (enabled) {
+		int rc = write_attr(dir, "buffer/enable", "0\n");
+
+		if (expect_attr(dir, "buffer/enable", "0") < 0 || rc < 0) {
+			fprintf(stderr, "buffer shutdown failed on %s\n", argv[1]);
+			ret = 1;
+		} else if (report_driver(dir) < 0) {
+			ret = 1;
+		}
+	}
+
+	if (save && fclose(save)) {
+		perror("close scans");
 		ret = 1;
+	}
 
 	if (fd >= 0)
 		close(fd);
@@ -489,5 +580,19 @@ out:
 	if (dir >= 0)
 		close(dir);
 
-	return ret;
+	if (!ret && (now <= start || s.count < 2)) {
+		fprintf(stderr, "not enough valid samples\n");
+		ret = 1;
+	}
+	if (!ret) {
+		printf("\n===== Capture result%s =====\n",
+		       stopped ? " (interrupted)" : "");
+		print_stats(&s, rate);
+		printf("Elapsed wall time : %.3f s\n", (now - start) / 1e9);
+		printf("Receive rate      : %.2f frames/s\n",
+		       s.count * 1e9 / (now - start));
+	}
+	if (fflush(stdout) || ferror(stdout))
+		ret = 1;
+	return stopped ? 128 + stopped : ret;
 }

@@ -1,0 +1,17 @@
+--- a/arch/arm64/boot/dts/rockchip/rk3588s-orangepi-5-pro.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3588s-orangepi-5-pro.dts
+@@ -1142,3 +1142,14 @@
+     pinctrl-0 = <&pwm13m2_pins>;
+     status = "okay";
+ };
++
++/*
++ * UART3_M2，用于与STM32F407通信
++ * TX: GPIO4_A5，Pin40
++ * RX: GPIO4_A6，Pin37
++ */
++&uart3 {
++	pinctrl-names = "default";
++	pinctrl-0 = <&uart3m2_xfer>;
++	status = "okay";
++};

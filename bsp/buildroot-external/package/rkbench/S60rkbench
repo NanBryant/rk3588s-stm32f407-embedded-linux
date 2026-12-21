@@ -1,0 +1,24 @@
+#!/bin/sh
+# 开机只注册诊断接口，不占用 UART、不启动 PWM。缺少传感器时保留串口诊断。
+set -eu
+dir=/lib/modules/$(uname -r)/extra
+load() {
+    [ -d "/sys/module/$1" ] || insmod "$dir/$1.ko"
+}
+
+case "$1" in
+    start)
+        load robot_motion
+        if tr '\000' '\n' </proc/device-tree/compatible | grep -qx rockchip,rk3588s-orangepi-5-pro; then
+            load gpio_button || echo "rkbench: GPIO module unavailable"
+            load rk_mpu6500 || echo "rkbench: MPU module unavailable"
+        fi
+        /usr/bin/rkbench status
+        ;;
+    stop)
+        for mod in rk_mpu6500 gpio_button robot_motion; do
+            if [ -d "/sys/module/$mod" ]; then rmmod "$mod"; fi
+        done
+        ;;
+    *) echo "Usage: $0 start|stop" >&2; exit 2 ;;
+esac

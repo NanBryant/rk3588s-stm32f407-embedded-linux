@@ -1,0 +1,13 @@
+# Keil生成的中间文件和本机窗口配置
+Objects/
+Listings/
+DebugConfig/
+*.uvoptx
+*.uvguix.*
+*.scvd
+*.axf
+*.map
+*.bak
+*.dep
+*.iex
+*.lnp

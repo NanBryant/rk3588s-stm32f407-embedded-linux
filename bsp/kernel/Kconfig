@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-2.0
+menu "RK3588S robot bench drivers"
+	depends on MODULES
+
+# 模块方式便于板端按需装卸，沿用外部构建时的驱动名和 Kbuild 文件。
+config RK_BENCH_MOTION
+	tristate "STM32 motion protocol and link devices"
+	depends on m
+	help
+	  Expose the motion control and transport misc devices.
+	  This driver never opens a serial port by itself.
+
+config RK_BENCH_MPU6500
+	tristate "MPU6500 triggered IIO buffer"
+	depends on m && I2C && IIO && IIO_TRIGGERED_BUFFER && REGMAP_I2C
+
+config RK_BENCH_BUTTON
+	tristate "Debounced GPIO input key"
+	depends on m && OF && GPIOLIB && INPUT
+
+config RK_BENCH_SPI_LOOP
+	tristate "SPI0 external loopback diagnostic"
+	depends on m && SPI && SPI_MASTER
+	help
+	  For a disconnected peripheral bus with a loopback jumper only.
+	  No automatic transfer or binding to general spidev nodes.
+
+config RK_BENCH_PWM
+	tristate "Manual PWM13 bench control"
+	depends on m && OF && PWM
+	help
+	  Expose raw duty cycle control for a disconnected bench only.
+	  The root filesystem does not load this module at startup.
+
+endmenu

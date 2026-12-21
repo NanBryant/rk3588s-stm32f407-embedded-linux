@@ -232,6 +232,30 @@ for KO in "${KO_FILES[@]}"; do
     log "Architecture: ARM64"
     log "Vermagic: $VERMAGIC"
 
+    # MODVERSIONS 还要求每个导入符号的 CRC 匹配。这里只解析文件，不加载模块。
+    if command -v modprobe >/dev/null; then
+        IMPORTS="$(modprobe --show-modversions "$KO")" \
+            || die "Cannot read module symbol versions: $KO"
+        awk '
+            NR == FNR { expected[$2] = tolower($1); next }
+            NF == 2 {
+                count++
+                if (!($2 in expected) || tolower($1) != expected[$2]) {
+                    print "[ERROR] Symbol version mismatch:", $2, $1, expected[$2]
+                    bad++
+                }
+                if ($2 == "module_layout") layout = 1
+            }
+            END {
+                if (!layout || bad) exit 1
+                print "[INFO] Matched symbol versions:", count
+            }
+        ' "$KDIR/Module.symvers" - <<< "$IMPORTS" \
+            || die "Check Module.symvers and rebuild the module"
+    else
+        warn "modprobe unavailable, symbol CRC check skipped"
+    fi
+
 done
 
 log "Build and verification completed successfully"

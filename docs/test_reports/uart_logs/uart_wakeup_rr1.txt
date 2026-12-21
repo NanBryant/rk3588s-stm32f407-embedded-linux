@@ -1,0 +1,25 @@
+=== TIMER ONLY | 100 Hz | 120 s | 12000 slots ===
+CPU busy: 0.4%
+schedstat=active probe_slow=0 probe_max=0.041 ms
+Wake: n=12000 >=1ms=0 >=10ms=0 max=0.331 ms slot=11606
+  RunQ: valid=12000/12000, stalls_valid=0, stalls_rq_ge_5ms=0, at_max=0.000 ms
+Before wait: past_due=0 already_expired=0
+Start: stalls=0 crossed_after_wake=0 max_lag=0.358 ms
+Slots: planned=12000 on_time=12000 late=0 skipped=0 timeout=0
+Skip: pre_expired=0 pre_guard=0 reply_busy=0 timeout_busy=0
+10ms=PASS
+=== UART 921600 8N1 72 bytes | 100 Hz | 120 s | 12000 slots ===
+CPU busy: 0.4%
+schedstat=active probe_slow=0 probe_max=0.068 ms
+Wake: n=11999 >=1ms=0 >=10ms=0 max=0.468 ms slot=2305
+  RunQ: valid=11999/11999, stalls_valid=0, stalls_rq_ge_5ms=0, at_max=0.000 ms
+Before wait: past_due=0 already_expired=0
+Start: stalls=0 crossed_after_wake=0 max_lag=0.499 ms
+IO: n=11999 >=1ms=11999 >=10ms=1 max=11.210 ms slot=2303
+  RunQ: valid=11999/11999, stalls_valid=1, stalls_rq_ge_5ms=0, at_max=0.000 ms
+Slots: planned=12000 on_time=11998 late=1 skipped=1 timeout=0
+Skip: pre_expired=0 pre_guard=0 reply_busy=1 timeout_busy=0
+TX=11999 matched=11999 unexpected=0 CRC=0 length=0 version=0 expired=0 pending=0
+RTT ms: P50=2.466 P99=2.623 max=11.210 >10ms=1
+Worst matched slot 2303: start_lag=0.216 ms RTT=11.210 ms total=11.426 ms
+Link=PASS 10ms=MISS

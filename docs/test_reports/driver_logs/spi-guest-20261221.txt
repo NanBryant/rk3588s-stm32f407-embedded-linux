@@ -1,0 +1,55 @@
+ARM64 5.10.160-rockchip-rk3588, QEMU, run 1
+[   24.260080] runs=0 status=-61 passed=0 bytes=0 len=0 actual=0 mismatch=-1
+[   24.298200] runs=1 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+[   24.332075] runs=2 status=-74 passed=8 bytes=117 len=33 actual=33 mismatch=32
+[   24.371983] runs=3 status=-90 passed=8 bytes=117 len=33 actual=32 mismatch=-1
+[   24.405897] runs=4 status=-110 passed=8 bytes=117 len=33 actual=0 mismatch=-1
+[   24.437618] runs=5 status=-5 passed=8 bytes=117 len=33 actual=0 mismatch=-1
+[   24.469940] runs=6 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+[   24.471620] PASS  SPI: idle probe, exact echo, corruption, short transfer, timeout, I/O error, recovery
+[   25.313654] runs=7 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+[   25.484865] runs=0 status=-61 passed=0 bytes=0 len=0 actual=0 mismatch=-1
+[   25.520867] runs=1 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+[   25.691664] PASS  SPI guest: concurrent request rejected, client reload and controller removal
+
+ARM64 5.10.160-rockchip-rk3588, QEMU, run 2
+[   24.305602] runs=0 status=-61 passed=0 bytes=0 len=0 actual=0 mismatch=-1
+[   24.344272] runs=1 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+[   24.378298] runs=2 status=-74 passed=8 bytes=117 len=33 actual=33 mismatch=32
+[   24.411307] runs=3 status=-90 passed=8 bytes=117 len=33 actual=32 mismatch=-1
+[   24.446025] runs=4 status=-110 passed=8 bytes=117 len=33 actual=0 mismatch=-1
+[   24.479549] runs=5 status=-5 passed=8 bytes=117 len=33 actual=0 mismatch=-1
+[   24.514418] runs=6 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+[   24.516242] PASS  SPI: idle probe, exact echo, corruption, short transfer, timeout, I/O error, recovery
+[   25.386446] runs=7 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+[   25.578094] runs=0 status=-61 passed=0 bytes=0 len=0 actual=0 mismatch=-1
+[   25.634777] runs=1 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+[   25.808263] PASS  SPI guest: concurrent request rejected, client reload and controller removal
+
+ARM64 5.10.160-rockchip-rk3588, QEMU, run 3
+[   26.663267] runs=0 status=-61 passed=0 bytes=0 len=0 actual=0 mismatch=-1
+[   26.697769] runs=1 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+[   26.728541] runs=2 status=-74 passed=8 bytes=117 len=33 actual=33 mismatch=32
+[   26.760198] runs=3 status=-90 passed=8 bytes=117 len=33 actual=32 mismatch=-1
+[   26.790386] runs=4 status=-110 passed=8 bytes=117 len=33 actual=0 mismatch=-1
+[   26.822321] runs=5 status=-5 passed=8 bytes=117 len=33 actual=0 mismatch=-1
+[   26.854222] runs=6 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+[   26.855654] PASS  SPI: idle probe, exact echo, corruption, short transfer, timeout, I/O error, recovery
+[   27.708845] runs=7 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+[   27.857812] runs=0 status=-61 passed=0 bytes=0 len=0 actual=0 mismatch=-1
+[   27.896275] runs=1 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+[   28.057080] PASS  SPI guest: concurrent request rejected, client reload and controller removal
+
+x86_64 7.0.0-14-generic, QEMU
+runs=0 status=-61 passed=0 bytes=0 len=0 actual=0 mismatch=-1
+runs=1 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+runs=2 status=-74 passed=8 bytes=117 len=33 actual=33 mismatch=32
+runs=3 status=-90 passed=8 bytes=117 len=33 actual=32 mismatch=-1
+runs=4 status=-110 passed=8 bytes=117 len=33 actual=0 mismatch=-1
+runs=5 status=-5 passed=8 bytes=117 len=33 actual=0 mismatch=-1
+runs=6 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+PASS  SPI: idle probe, exact echo, corruption, short transfer, timeout, I/O error, recovery
+runs=7 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+runs=0 status=-61 passed=0 bytes=0 len=0 actual=0 mismatch=-1
+runs=1 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+PASS  SPI guest: concurrent request rejected, client reload and controller removal

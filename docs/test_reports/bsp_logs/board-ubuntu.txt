@@ -1,0 +1,18 @@
+Linux 5.10.160-rockchip-rk3588
+PASS  archive ELF hashes
+67169d090ded81cb8620ac29a1476dfae6e07ac1c2544a5a230b47d7932872f0  motion_status
+649362bc6e9114ee9a47db3ac261cd1651ea1b57a17553d154f16499caf21c69  spi_loop_test
+15443a487ad4f23ff0913c9f22e7ce733f08bdae19e7e0cae7654d6598b6a1bc  mpu6500_buffer_test
+b83de5cf5d1b058da7ba04708d72e2f0994b4e366201498d2b335dd1db2eef1f  scans.bin
+PASS  original Ubuntu boot files
+PASS  spi0.0 topology probe
+bench=1 mode=0 reason=0 boot=51403882 session=0 last=0 target=(0,0) result=0
+PASS  STM32 QUERY and UART3 termios restore
+Target rate       : 100 Hz
+Received frames   : 180312
+Timestamp rate    : 100.17 Hz
+Mean interval     : 9.983 ms
+Min / Max interval: 9.766 / 10.204 ms
+Peak after frame  : 175237
+Interval stddev   : 0.023 ms
+Estimated missing : 0

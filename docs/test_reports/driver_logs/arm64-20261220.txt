@@ -1,0 +1,56 @@
+--- ARM64 boot 1, selected console messages ---
+BEGIN ARM64 guest
+[    9.873061] 5.10.160-rockchip-rk3588
+[   11.103238] PASS  zero-target bench: peer reported communication timeout
+[   11.875137] PASS  misc: contradictory heartbeat, revoked ownership, SIGKILL and STOP
+[   11.875137] PASS  misc: exclusivity, poll, PTY, CRC, idle recovery of split reply, STOP on close, module pin
+[   11.875137] PASS  misc: no stale ENABLE or STOP sent to replacement bridge
+[   11.875137] PASS  motionctl: valid reply with zero boot ID rejected
+[   11.875137] PASS  misc: expired fragment, timeout, concurrent ioctl, signal, stale cookie, bridge disconnect, sysfs
+[   12.418690] PASS  IIO: wrong WHO_AM_I rejected
+[   13.525881] PASS  IIO: signed raw data, frequency table and direct-mode exclusion
+[   14.809424] PASS  IIO: kfifo full reported separately
+[   18.005137] PASS  IIO: delayed I2C, coalesced triggers and injected read errors
+[   21.128104] PASS  IIO: binary capture, exact statistics replay and no overwrite
+[   22.927122] PASS  IIO: INT, TERM, HUP and broken pipe stop capture and leave buffer disabled
+[   23.684816] PASS  MPU6500 guest: 24-byte scans, stats reset, trigger pin, unbind and reload
+[   23.746857] PASS  robot_motion guest: unload and reload
+[   23.779875] reboot: Power down
+
+--- ARM64 boot 2, selected console messages ---
+BEGIN ARM64 guest
+[   11.302701] 5.10.160-rockchip-rk3588
+[   12.610423] PASS  zero-target bench: peer reported communication timeout
+[   13.415429] PASS  misc: contradictory heartbeat, revoked ownership, SIGKILL and STOP
+[   13.415429] PASS  misc: exclusivity, poll, PTY, CRC, idle recovery of split reply, STOP on close, module pin
+[   13.415429] PASS  misc: no stale ENABLE or STOP sent to replacement bridge
+[   13.415429] PASS  motionctl: valid reply with zero boot ID rejected
+[   13.415429] PASS  misc: expired fragment, timeout, concurrent ioctl, signal, stale cookie, bridge disconnect, sysfs
+[   14.093858] PASS  IIO: wrong WHO_AM_I rejected
+[   15.313990] PASS  IIO: signed raw data, frequency table and direct-mode exclusion
+[   16.719456] PASS  IIO: kfifo full reported separately
+[   20.054685] PASS  IIO: delayed I2C, coalesced triggers and injected read errors
+[   23.175455] PASS  IIO: binary capture, exact statistics replay and no overwrite
+[   25.592256] PASS  IIO: INT, TERM, HUP and broken pipe stop capture and leave buffer disabled
+[   26.460594] PASS  MPU6500 guest: 24-byte scans, stats reset, trigger pin, unbind and reload
+[   26.561524] PASS  robot_motion guest: unload and reload
+[   26.623794] reboot: Power down
+
+--- ARM64 boot 3, selected console messages ---
+BEGIN ARM64 guest
+[   10.532759] 5.10.160-rockchip-rk3588
+[   11.791284] PASS  zero-target bench: peer reported communication timeout
+[   12.586248] PASS  misc: contradictory heartbeat, revoked ownership, SIGKILL and STOP
+[   12.586248] PASS  misc: exclusivity, poll, PTY, CRC, idle recovery of split reply, STOP on close, module pin
+[   12.586248] PASS  misc: no stale ENABLE or STOP sent to replacement bridge
+[   12.586248] PASS  motionctl: valid reply with zero boot ID rejected
+[   12.586248] PASS  misc: expired fragment, timeout, concurrent ioctl, signal, stale cookie, bridge disconnect, sysfs
+[   13.199938] PASS  IIO: wrong WHO_AM_I rejected
+[   14.373640] PASS  IIO: signed raw data, frequency table and direct-mode exclusion
+[   15.749776] PASS  IIO: kfifo full reported separately
+[   19.076809] PASS  IIO: delayed I2C, coalesced triggers and injected read errors
+[   22.265883] PASS  IIO: binary capture, exact statistics replay and no overwrite
+[   27.240827] PASS  IIO: INT, TERM, HUP and broken pipe stop capture and leave buffer disabled
+[   28.051784] PASS  MPU6500 guest: 24-byte scans, stats reset, trigger pin, unbind and reload
+[   28.134350] PASS  robot_motion guest: unload and reload
+[   28.178102] reboot: Power down

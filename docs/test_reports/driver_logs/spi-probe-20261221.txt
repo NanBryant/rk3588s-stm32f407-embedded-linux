@@ -1,0 +1,13 @@
+RK3588S OPi 5 Pro
+5.10.160-rockchip-rk3588
+overlays=disable-led spi0-m2-cs0-spidev
+5eb9d5964d4c0b70d24eab889731001a5d14d2eacee8a422cb2f60c7fffe700d  /boot/dtb/rockchip/rk3588s-orangepi-5-pro.dtb
+7fc3f5b8ff63e4e8ec9e957eba3c8de2ea12d3c87e5d3bc1245651de87a7079b  /boot/dtb/rockchip/overlay/rk3588-disable-led.dtbo
+a6e03fc3fa4a3962c7080d7ec8187559f906b13cca6acfa4e864398a5a664603  /boot/dtb/rockchip/overlay/rk3588-spi0-m2-cs0-spidev.dtbo
+/sys/firmware/devicetree/base/spi@feb00000/spidev@0
+/sys/bus/spi/drivers/spidev
+/sys/devices/platform/feb60000.serial
+rockchip-spi feb00000.spi: no high_speed pinctrl state
+rockchip-spi feb00000.spi: register misc device rkspi-dev0
+rockchip-spi feb00000.spi: probed, poll=0, rsd=0, cs-inactive=0, ready=0
+rk_spi_loop: loading out-of-tree module taints kernel.

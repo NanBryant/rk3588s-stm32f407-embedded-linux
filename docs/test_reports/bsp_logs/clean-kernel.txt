@@ -1,0 +1,24 @@
+Vendor kernel commit 5b622f37c74d893f8a16a9d236fc4152abb6129a
+Clean run: bash scripts/build_bsp.sh --kernel
+CRC matched 35
+PASS  robot_motion.ko 5.10.160-rkbench1
+CRC matched 34
+PASS  rk_mpu6500.ko 5.10.160-rkbench1
+CRC matched 21
+PASS  gpio_button.ko 5.10.160-rkbench1
+CRC matched 18
+PASS  rk_spi_loop.ko 5.10.160-rkbench1
+CRC matched 16
+PASS  rk_pwm_ctrl.ko 5.10.160-rkbench1
+Image: OK
+rk3588s-orangepi-5-pro-spi.dtb: OK
+rk3588s-orangepi-5-pro.dtb: OK
+rk3588-disable-led.dtbo: OK
+rk3588-spi0-m2-cs0-spidev.dtbo: OK
+kernel.config: OK
+modules/gpio_button.ko: OK
+modules/rk_mpu6500.ko: OK
+modules/rk_pwm_ctrl.ko: OK
+modules/rk_spi_loop.ko: OK
+modules/robot_motion.ko: OK
+PASS  clean export matched all 11 published kernel artifact hashes

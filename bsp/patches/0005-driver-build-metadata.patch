@@ -1,0 +1,19 @@
+--- a/drivers/gpu/arm/mali400/mali/Kbuild
++++ b/drivers/gpu/arm/mali400/mali/Kbuild
+@@ -233,3 +233,3 @@
+ VERSION_STRINGS += CHANGE_DATE=$(CHANGE_DATE)
+-VERSION_STRINGS += BUILD_DATE=$(shell date)
++VERSION_STRINGS += BUILD_DATE=$(KBUILD_BUILD_TIMESTAMP)
+ ifdef CONFIG_MALI400_DEBUG
+@@ -241,3 +241,2 @@
+ VERSION_STRINGS += MALI_PLATFORM=$(MALI_PLATFORM)
+-VERSION_STRINGS += KDIR=$(KDIR)
+ VERSION_STRINGS += OS_MEMORY_KERNEL_BUFFER_SIZE_IN_MB=$(OS_MEMORY_KERNEL_BUFFER_SIZE_IN_MB)
+--- a/drivers/video/rockchip/mpp/Makefile
++++ b/drivers/video/rockchip/mpp/Makefile
+@@ -3,4 +3 @@
+-MPP_GIT_REVISION := \
+-	$(shell git log -1 --no-decorate --date=short \
+-	--pretty=format:"%h author: %<|(30)%an %cd %s" -- $(src) || \
+-	echo -n "unknown mpp version for missing VCS info")
++MPP_GIT_REVISION := kernel-5b622f37c74d

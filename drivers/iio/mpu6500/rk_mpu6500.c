@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0
 
+#include <linux/atomic.h>
 #include <linux/delay.h>
+#include <linux/ktime.h>
 #include <linux/i2c.h>
 #include <linux/module.h>
 #include <linux/of.h>
 #include <linux/regmap.h>
 
 #include <linux/iio/iio.h>
+#include <linux/iio/sysfs.h>
 
 #include <linux/bitops.h>
 
@@ -52,9 +55,83 @@ static void mpu_sleep(void *data)
 			 "sleep failed: %d\n", ret);
 }
 
+enum mpu_stat {
+	DRDY_IRQS, HANDLERS, READ_ERRORS, PUSH_ERRORS, PUSHED,
+	MAX_IRQ_GAP_NS, MAX_THREAD_LAG_NS, MAX_READ_NS, STAT_COUNT,
+};
+
 struct mpu_data {
 	struct regmap *map;
+	atomic64_t stats[STAT_COUNT];
+	atomic64_t last_irq_ns;
 };
+
+/* 每次开启本设备的 DRDY 时重新计数，关闭后保留结果。 */
+static ssize_t mpu_stat_show(struct device *dev, struct device_attribute *attr,
+			     char *buf)
+{
+	struct mpu_data *data = iio_priv(dev_to_iio_dev(dev));
+	unsigned int index = to_iio_dev_attr(attr)->address;
+
+	return sysfs_emit(buf, "%lld\n", atomic64_read(&data->stats[index]));
+}
+
+static IIO_DEVICE_ATTR(diag_irqs, 0444, mpu_stat_show, NULL, DRDY_IRQS);
+static IIO_DEVICE_ATTR(diag_handlers, 0444, mpu_stat_show, NULL, HANDLERS);
+static IIO_DEVICE_ATTR(diag_read_errors, 0444, mpu_stat_show, NULL, READ_ERRORS);
+static IIO_DEVICE_ATTR(diag_push_errors, 0444, mpu_stat_show, NULL, PUSH_ERRORS);
+static IIO_DEVICE_ATTR(diag_pushed, 0444, mpu_stat_show, NULL, PUSHED);
+static IIO_DEVICE_ATTR(diag_max_irq_gap_ns, 0444, mpu_stat_show, NULL, MAX_IRQ_GAP_NS);
+static IIO_DEVICE_ATTR(diag_max_thread_lag_ns, 0444, mpu_stat_show, NULL, MAX_THREAD_LAG_NS);
+static IIO_DEVICE_ATTR(diag_max_read_ns, 0444, mpu_stat_show, NULL, MAX_READ_NS);
+
+static struct attribute *mpu_attrs[] = {
+	&iio_dev_attr_diag_irqs.dev_attr.attr,
+	&iio_dev_attr_diag_handlers.dev_attr.attr,
+	&iio_dev_attr_diag_read_errors.dev_attr.attr,
+	&iio_dev_attr_diag_push_errors.dev_attr.attr,
+	&iio_dev_attr_diag_pushed.dev_attr.attr,
+	&iio_dev_attr_diag_max_irq_gap_ns.dev_attr.attr,
+	&iio_dev_attr_diag_max_thread_lag_ns.dev_attr.attr,
+	&iio_dev_attr_diag_max_read_ns.dev_attr.attr,
+	NULL,
+};
+
+static const struct attribute_group mpu_attr_group = {
+	.attrs = mpu_attrs,
+};
+
+static void mpu_record_max(atomic64_t *peak, s64 ns)
+{
+	s64 old = atomic64_read(peak);
+
+	while (ns > old) {
+		s64 prev = atomic64_cmpxchg(peak, old, ns);
+
+		if (prev == old)
+			break;
+		old = prev;
+	}
+}
+
+/* BSP 5.10 返回 errno，测试内核使用返回 bool 的新接口。 */
+static int mpu_claim_direct(struct iio_dev *indio_dev)
+{
+#ifdef RK_HAS_DIRECT_MODE
+	return iio_device_claim_direct_mode(indio_dev);
+#else
+	return iio_device_claim_direct(indio_dev) ? 0 : -EBUSY;
+#endif
+}
+
+static void mpu_release_direct(struct iio_dev *indio_dev)
+{
+#ifdef RK_HAS_DIRECT_MODE
+	iio_device_release_direct_mode(indio_dev);
+#else
+	iio_device_release_direct(indio_dev);
+#endif
+}
 
 static const struct iio_chan_spec mpu_channels[] = {
 	{
@@ -219,14 +296,14 @@ static int mpu_read_raw(struct iio_dev *indio_dev,
 
 	switch (mask) {
 	case IIO_CHAN_INFO_RAW:
-		ret = iio_device_claim_direct_mode(indio_dev);
+		ret = mpu_claim_direct(indio_dev);
 		if (ret)
 			return ret;
 
 		ret = regmap_bulk_read(data->map, chan->address,
 				       &raw, sizeof(raw));
 
-		iio_device_release_direct_mode(indio_dev);
+		mpu_release_direct(indio_dev);
 		if (ret)
 			return ret;
 
@@ -315,7 +392,7 @@ static int mpu_write_raw(struct iio_dev *indio_dev,
 	}
 
 	/* 防止数据采集期间修改量程和采样频率 */
-	ret = iio_device_claim_direct_mode(indio_dev);
+	ret = mpu_claim_direct(indio_dev);
 	if (ret)
 		return ret;
 
@@ -324,7 +401,7 @@ static int mpu_write_raw(struct iio_dev *indio_dev,
 	if (!ret)
 		msleep(20);
 
-	iio_device_release_direct_mode(indio_dev);
+	mpu_release_direct(indio_dev);
 
 	return ret;
 }
@@ -377,6 +454,7 @@ static int mpu_read_avail(struct iio_dev *indio_dev,
 }
 
 static const struct iio_info mpu_info = {
+	.attrs = &mpu_attr_group,
 	.read_raw = mpu_read_raw,
 	.write_raw = mpu_write_raw,
 	.write_raw_get_fmt = mpu_write_raw_get_fmt,
@@ -403,7 +481,13 @@ struct mpu_scan {
 static irqreturn_t mpu_irq_handler(int irq, void *dev_id)
 {
 	struct iio_trigger *trig = dev_id;
+	struct mpu_data *data = iio_trigger_get_drvdata(trig);
+	s64 now = ktime_get_ns();
+	s64 last = atomic64_xchg(&data->last_irq_ns, now);
 
+	atomic64_inc(&data->stats[DRDY_IRQS]);
+	if (last)
+		mpu_record_max(&data->stats[MAX_IRQ_GAP_NS], now - last);
 	iio_trigger_poll(trig);
 
 	return IRQ_HANDLED;
@@ -413,6 +497,13 @@ static irqreturn_t mpu_irq_handler(int irq, void *dev_id)
 static int mpu_trigger_set_state(struct iio_trigger *trig, bool state)
 {
 	struct mpu_data *data = iio_trigger_get_drvdata(trig);
+	int i;
+
+	if (state) {
+		atomic64_set(&data->last_irq_ns, 0);
+		for (i = 0; i < STAT_COUNT; i++)
+			atomic64_set(&data->stats[i], 0);
+	}
 
 	return regmap_update_bits(data->map,
 				  MPU_INT_ENABLE,
@@ -433,15 +524,24 @@ static irqreturn_t mpu_trigger_handler(int irq, void *p)
 	struct mpu_data *data = iio_priv(indio_dev);
 	struct mpu_scan scan;
 	__be16 raw[7];
+	s64 start;
 	int ret;
+
+	atomic64_inc(&data->stats[HANDLERS]);
+	/* 取本次触发时保存的 IIO 时间戳，避免误用下一次到达的 IRQ。 */
+	mpu_record_max(&data->stats[MAX_THREAD_LAG_NS],
+		       iio_get_time_ns(indio_dev) - pf->timestamp);
 
 	/* 清除结构体及对齐填充字节 */
 	memset(&scan, 0, sizeof(scan));
 
+	start = ktime_get_ns();
 	ret = regmap_bulk_read(data->map,
 			       MPU_ACCEL_XOUT_H,
 			       raw, sizeof(raw));
+	mpu_record_max(&data->stats[MAX_READ_NS], ktime_get_ns() - start);
 	if (ret) {
+		atomic64_inc(&data->stats[READ_ERRORS]);
 		dev_err_ratelimited(&indio_dev->dev,
 				    "sample read failed: %d\n", ret);
 		goto done;
@@ -455,9 +555,13 @@ static irqreturn_t mpu_trigger_handler(int irq, void *p)
 
 	ret = iio_push_to_buffers_with_timestamp(indio_dev,
 						 &scan, pf->timestamp);
-	if (ret)
+	if (ret) {
+		atomic64_inc(&data->stats[PUSH_ERRORS]);
 		dev_warn_ratelimited(&indio_dev->dev,
 				     "buffer push failed: %d\n", ret);
+	} else {
+		atomic64_inc(&data->stats[PUSHED]);
+	}
 
 done:
 	iio_trigger_notify_done(indio_dev->trig);
@@ -633,15 +737,26 @@ static const struct of_device_id mpu_of_match[] = {
 };
 MODULE_DEVICE_TABLE(of, mpu_of_match);
 
+static const struct i2c_device_id mpu_i2c_ids[] = {
+	{ "rk-mpu6500", 0 },
+	{ }
+};
+MODULE_DEVICE_TABLE(i2c, mpu_i2c_ids);
+
 static struct i2c_driver mpu_driver = {
 	.driver = {
 		.name = "rk_mpu6500",
 		.of_match_table = mpu_of_match,
 	},
+	.id_table = mpu_i2c_ids,
+#ifdef RK_HAS_PROBE_NEW
 	.probe_new = mpu_probe,
+#else
+	.probe = mpu_probe,
+#endif
 };
 
 module_i2c_driver(mpu_driver);
 
 MODULE_LICENSE("GPL");
-MODULE_DESCRIPTION("MPU6500 I2C driver for Orange Pi 5 Pro"); 
+MODULE_DESCRIPTION("MPU6500 I2C driver for Orange Pi 5 Pro");

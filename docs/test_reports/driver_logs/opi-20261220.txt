@@ -1,0 +1,72 @@
+--- board.log ---
+run hz seconds frames bytes estimated_missing irqs handlers read_errors push_errors pushed
+100hz-10s-1 100 10 1003 24072 0 1003 1003 0 0 1003
+100hz-10s-2 100 10 1002 24048 0 1002 1002 0 0 1002
+100hz-10s-3 100 10 1002 24048 0 1002 1002 0 0 1002
+100hz-30s 100 30 3006 72144 0 3006 3006 0 0 3006
+125hz-5s 125 5 627 15048 0 627 627 0 0 627
+200hz-5s 200 5 1002 24048 0 1002 1002 0 0 1002
+250hz-5s 250 5 1252 30048 0 1252 1252 0 0 1252
+UART /dev/ttyS3 921600 8N1 | peer | count=1 timeout=200ms
+TX=1 matched=1 timeout=0 unexpected=0
+CRC=0 length=0 version=0 expired=0 pending=0
+PASS  peer
+bench=1 mode=0 reason=0 boot=1820771620 session=0 last=0 target=(0,0) result=0
+gen=0 link=0 valid=0 owned=0 error=0 timeouts=0 crc=0
+gen=2 link=1 valid=1 owned=0 error=0 timeouts=0 crc=0 boot=1820771620 session=0 last=0 mode=0 reason=0 result=0 target=(0,0)
+gen=4 link=1 valid=1 owned=0 error=0 timeouts=0 crc=0 boot=1820771620 session=0 last=0 mode=0 reason=0 result=0 target=(0,0)
+gen=5 link=1 valid=1 owned=1 error=0 timeouts=0 crc=0 boot=1820771620 session=1 last=0 mode=1 reason=1 result=0 target=(0,0)
+gen=6 link=1 valid=1 owned=1 error=0 timeouts=0 crc=0 boot=1820771620 session=1 last=1 mode=2 reason=1 result=0 target=(0,0)
+gen=7 link=1 valid=1 owned=1 error=0 timeouts=0 crc=0 boot=1820771620 session=1 last=2 mode=2 reason=1 result=0 target=(0,0)
+gen=8 link=1 valid=1 owned=1 error=0 timeouts=0 crc=0 boot=1820771620 session=1 last=3 mode=2 reason=1 result=0 target=(0,0)
+gen=10 link=1 valid=1 owned=0 error=0 timeouts=0 crc=0 boot=1820771620 session=1 last=3 mode=0 reason=3 result=0 target=(0,0)
+PASS  zero-target bench: peer reported communication timeout
+gen=12 link=1 valid=1 owned=0 error=0 timeouts=0 crc=0 boot=1820771620 session=1 last=3 mode=0 reason=3 result=0 target=(0,0)
+gen=13 link=1 valid=1 owned=1 error=0 timeouts=0 crc=0 boot=1820771620 session=2 last=0 mode=1 reason=1 result=0 target=(0,0)
+gen=14 link=1 valid=1 owned=1 error=0 timeouts=0 crc=0 boot=1820771620 session=2 last=1 mode=2 reason=1 result=0 target=(0,0)
+gen=15 link=1 valid=1 owned=1 error=0 timeouts=0 crc=0 boot=1820771620 session=2 last=2 mode=2 reason=1 result=0 target=(0,0)
+gen=16 link=1 valid=1 owned=1 error=0 timeouts=0 crc=0 boot=1820771620 session=2 last=3 mode=2 reason=1 result=0 target=(0,0)
+gen=18 link=1 valid=1 owned=0 error=0 timeouts=0 crc=0 boot=1820771620 session=2 last=3 mode=0 reason=3 result=0 target=(0,0)
+PASS  zero-target bench: peer reported communication timeout
+gen=20 link=1 valid=1 owned=0 error=0 timeouts=0 crc=0 boot=1820771620 session=2 last=3 mode=0 reason=3 result=0 target=(0,0)
+gen=21 link=1 valid=1 owned=1 error=0 timeouts=0 crc=0 boot=1820771620 session=3 last=0 mode=1 reason=1 result=0 target=(0,0)
+gen=22 link=1 valid=1 owned=1 error=0 timeouts=0 crc=0 boot=1820771620 session=3 last=1 mode=2 reason=1 result=0 target=(0,0)
+gen=23 link=1 valid=1 owned=1 error=0 timeouts=0 crc=0 boot=1820771620 session=3 last=2 mode=2 reason=1 result=0 target=(0,0)
+gen=24 link=1 valid=1 owned=1 error=0 timeouts=0 crc=0 boot=1820771620 session=3 last=3 mode=2 reason=1 result=0 target=(0,0)
+gen=26 link=1 valid=1 owned=0 error=0 timeouts=0 crc=0 boot=1820771620 session=3 last=3 mode=0 reason=3 result=0 target=(0,0)
+PASS  zero-target bench: peer reported communication timeout
+gen=28 link=1 valid=1 owned=0 error=0 timeouts=0 crc=0 boot=1820771620 session=3 last=3 mode=0 reason=3 result=0 target=(0,0)
+PASS  three zero-target sessions, no CRC errors or transaction timeouts
+PASS  UART3 settings restored
+Final status 0
+
+--- kernel.txt ---
+[ 1180.903700] rk_mpu6500: loading out-of-tree module taints kernel.
+[ 1181.041722] rk_mpu6500 1-0068: WHO_AM_I=0x70 accel=(3999,4234,-14937) gyro=(-590,249,-83)
+[ 1181.042830] rk_mpu6500 1-0068: data ready IRQ: 177
+[ 1181.044570] rk_mpu6500 1-0068: IIO trigger and buffer registered
+
+--- iio/cleanup.log ---
+loaded_by_test=1 cleanup_failed=0 test_status=0
+
+--- check_opi_results.py ---
+100hz-10s-1    frames=1003 irq_delta=1003 Hz=100.18 max_ms=10.089 estimated_missing=0
+100hz-10s-2    frames=1002 irq_delta=1002 Hz=100.18 max_ms=10.092 estimated_missing=0
+100hz-10s-3    frames=1002 irq_delta=1002 Hz=100.18 max_ms=10.102 estimated_missing=0
+100hz-30s      frames=3006 irq_delta=3006 Hz=100.18 max_ms=10.129 estimated_missing=0
+125hz-5s       frames=627 irq_delta=627 Hz=125.22 max_ms=8.135 estimated_missing=0
+200hz-5s       frames=1002 irq_delta=1002 Hz=200.36 max_ms=5.103 estimated_missing=0
+250hz-5s       frames=1252 irq_delta=1252 Hz=250.44 max_ms=4.102 estimated_missing=0
+PASS  IIO: 8894 timestamps, IRQ and buffer counts
+PASS  motion: three sessions, zero targets, timeout OFF and UART restore
+
+--- After restoring Motion_Bench, fresh boot and no kernel modules ---
+RK3588S OPi 5 Pro, 5.10.160-rockchip-rk3588
+PASS  board model, config, release and module files
+UART /dev/ttyS3 921600 8N1 | peer | count=1000 timeout=200ms
+TX=1000 matched=1000 timeout=0 unexpected=0
+CRC=0 length=0 version=0 expired=0 pending=0
+PASS  peer
+bench=1 mode=0 reason=0 boot=3751353996 session=0 last=0 target=(0,0) result=0
+PASS  UART3 settings restored
+PASS  robot_motion and rk_mpu6500 unloaded

@@ -1,0 +1,47 @@
+[    2.643596] /cpus/cpu-map: empty cluster
+[    8.368870] no ATF memory for init
+[    8.381716] cacheinfo: Unable to detect cache hierarchy for CPU 0
+[    8.492608] no ATF memory for init
+[    8.559616] Failed to initialize dvfs info cpu0
+[    8.676834] Mali:
+[    8.676955] Mali device driver loaded
+Saving 256 bits of non-creditable seed for next boot
+Starting syslogd: OK
+Starting klogd: OK
+Running sysctl: OK
+Starting network: OK
+Starting crond: OK
+rkbench kernel=5.10.160-rkbench1
+gen=0 link=0 valid=0 owned=0 error=0 timeouts=0 crc=0
+PASS  rkbench status
+PASS  SPI selftest: 17 lengths, echo, missing RX, short, timeout, last-byte error
+PASS  GPIO IIO SPI module load and unload
+Target rate       : 100 Hz
+Received frames   : 2
+Timestamp rate    : 100.00 Hz
+Mean interval     : 10.000 ms
+Min / Max interval: 10.000 / 10.000 ms
+Peak after frame  : 1
+Interval stddev   : 0.000 ms
+Estimated missing : 0
+BEGIN  rkbench PTY
+gen=10 link=1 valid=1 owned=0 error=0 timeouts=0 crc=1 boot=13579 session=1 last=3 mode=0 reason=2 result=0 target=(0,0)
+gen=11 link=1 valid=1 owned=1 error=0 timeouts=0 crc=1 boot=13579 session=2 last=0 mode=1 reason=1 result=0 target=(0,0)
+gen=12 link=1 valid=1 owned=1 error=0 timeouts=0 crc=1 boot=13579 session=2 last=1 mode=2 reason=1 result=0 target=(0,0)
+gen=13 link=1 valid=1 owned=1 error=0 timeouts=0 crc=1 boot=13579 session=2 last=2 mode=2 reason=1 result=0 target=(0,0)
+gen=14 link=1 valid=1 owned=1 error=0 timeouts=0 crc=1 boot=13579 session=2 last=3 mode=2 reason=1 result=0 target=(0,0)
+gen=16 link=1 valid=1 owned=0 error=0 timeouts=0 crc=1 boot=13579 session=2 last=3 mode=0 reason=3 result=0 target=(0,0)
+PASS  zero-target bench: peer reported communication timeout
+PASS  misc: contradictory heartbeat, revoked ownership, SIGKILL and STOP
+PASS  misc: exclusivity, poll, PTY, CRC, idle recovery of split reply, STOP on close, module pin
+PASS  misc: no stale ENABLE or STOP sent to replacement bridge
+gen=32 link=1 valid=1 owned=0 error=0 timeouts=0 crc=1 boot=0 session=0 last=0 mode=0 reason=0 result=0 target=(0,0)
+query: Protocol error
+PASS  motionctl: valid reply with zero boot ID rejected
+PASS  misc: expired fragment, timeout, concurrent ioctl, signal, stale cookie, bridge disconnect, sysfs
+rkbench kernel=5.10.160-rkbench1
+gen=0 link=0 valid=0 owned=0 error=0 timeouts=0 crc=0
+PASS  rkbench status
+PASS  rkbench restart
+[   14.781721] reboot: Power down
+PASS  Buildroot boot, 5.10.160-rkbench1 and service restart

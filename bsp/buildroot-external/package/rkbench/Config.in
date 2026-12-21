@@ -1,0 +1,7 @@
+config BR2_PACKAGE_RKBENCH
+	bool "RK3588S driver bench"
+	depends on BR2_aarch64
+	depends on BR2_INIT_BUSYBOX
+	help
+	  Install the RK3588S bench modules, motion tools, board diagnostics
+	  and the isolated QEMU acceptance test. Requires RK_MODULE_DIR.

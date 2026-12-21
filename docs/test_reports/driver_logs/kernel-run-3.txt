@@ -1,0 +1,67 @@
+7.0.0-14-generic
+gen=10 link=1 valid=1 owned=0 error=0 timeouts=0 crc=1 boot=13579 session=1 last=3 mode=0 reason=2 result=0 target=(0,0)
+gen=11 link=1 valid=1 owned=1 error=0 timeouts=0 crc=1 boot=13579 session=2 last=0 mode=1 reason=1 result=0 target=(0,0)
+gen=12 link=1 valid=1 owned=1 error=0 timeouts=0 crc=1 boot=13579 session=2 last=1 mode=2 reason=1 result=0 target=(0,0)
+gen=13 link=1 valid=1 owned=1 error=0 timeouts=0 crc=1 boot=13579 session=2 last=2 mode=2 reason=1 result=0 target=(0,0)
+gen=14 link=1 valid=1 owned=1 error=0 timeouts=0 crc=1 boot=13579 session=2 last=3 mode=2 reason=1 result=0 target=(0,0)
+gen=16 link=1 valid=1 owned=0 error=0 timeouts=0 crc=1 boot=13579 session=2 last=3 mode=0 reason=3 result=0 target=(0,0)
+PASS  zero-target bench: peer reported communication timeout
+PASS  misc: contradictory heartbeat, revoked ownership, SIGKILL and STOP
+PASS  misc: exclusivity, permissions, poll, PTY, CRC, STOP on close, module pin
+PASS  misc: timeout, concurrent ioctl, signal, stale cookie, bridge disconnect, sysfs
+gen=0 link=0 valid=0 owned=0 error=0 timeouts=0 crc=0
+PASS  IIO: wrong WHO_AM_I rejected
+PASS  IIO: signed raw data, frequency table and direct-mode exclusion
+irqs=34 handlers=34 errors=0 full=32 pushed=2 gap_ns=10662095 lag_ns=283613 read_ns=133641
+PASS  IIO: kfifo full reported separately
+Target: 100 Hz, duration: 1 s
+n=1 acc=(9.807, -9.807, 0.000) m/s^2 gyro=(-0.000, 4.366, -4.366) rad/s
+
+===== Capture result =====
+Target rate       : 100 Hz
+Received frames   : 17
+Timestamp rate    : 15.76 Hz
+Mean interval     : 63.447 ms
+Min / Max interval: 41.975 / 85.142 ms
+Peak after frame  : 8
+Interval stddev   : 21.151 ms
+Estimated missing : 81
+Elapsed wall time : 1.051 s
+Receive rate      : 16.18 frames/s
+diag_irqs=100
+diag_handlers=25
+diag_read_errors=8
+diag_push_errors=0
+diag_pushed=17
+diag_max_irq_gap_ns=10901316
+diag_max_thread_lag_ns=146265
+diag_max_read_ns=33175977
+irqs=100 handlers=25 errors=8 full=0 pushed=17 gap_ns=10901316 lag_ns=146265 read_ns=33175977
+PASS  IIO: delayed I2C, coalesced triggers and injected read errors
+Target: 100 Hz, duration: 1 s
+n=1 acc=(9.807, -9.807, 0.000) m/s^2 gyro=(-0.000, 4.366, -4.366) rad/s
+
+===== Capture result =====
+Target rate       : 100 Hz
+Received frames   : 95
+Timestamp rate    : 93.21 Hz
+Mean interval     : 10.729 ms
+Min / Max interval: 10.517 / 11.395 ms
+Peak after frame  : 94
+Interval stddev   : 0.141 ms
+Estimated missing : 0
+Elapsed wall time : 1.011 s
+Receive rate      : 93.99 frames/s
+diag_irqs=95
+diag_handlers=95
+diag_read_errors=0
+diag_push_errors=0
+diag_pushed=95
+diag_max_irq_gap_ns=11394168
+diag_max_thread_lag_ns=355291
+diag_max_read_ns=205764
+PASS  IIO: binary capture, exact statistics replay and no overwrite
+irqs=95 handlers=95 errors=0 full=0 pushed=95 gap_ns=11394168 lag_ns=355291 read_ns=205764
+PASS  MPU6500 guest: 24-byte scans, stats reset, trigger pin, unbind and reload
+PASS  robot_motion guest: unload and reload
+[    6.922091] reboot: Power down

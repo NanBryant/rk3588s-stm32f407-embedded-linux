@@ -1,0 +1,201 @@
+--- hostapd, selected monotonic messages and final service state ---
+[24155.727466] systemd[1]: hostapd.service: Scheduled restart job, restart counter is at 10732.
+[24155.730113] systemd[1]: Stopped Access point and authentication server for Wi-Fi and Ethernet.
+[24155.753318] hostapd[15348]: Could not open configuration file '/etc/hostapd/hostapd.conf' for reading.
+[24155.759140] systemd[1]: hostapd.service: Failed with result 'exit-code'.
+[24157.977230] systemd[1]: hostapd.service: Scheduled restart job, restart counter is at 10733.
+[24157.979934] systemd[1]: Stopped Access point and authentication server for Wi-Fi and Ethernet.
+[24158.002309] hostapd[15349]: Could not open configuration file '/etc/hostapd/hostapd.conf' for reading.
+[24158.006388] systemd[1]: hostapd.service: Failed with result 'exit-code'.
+[24160.224367] systemd[1]: hostapd.service: Scheduled restart job, restart counter is at 10734.
+[24160.225441] systemd[1]: Stopped Access point and authentication server for Wi-Fi and Ethernet.
+[24160.238658] hostapd[15351]: Could not open configuration file '/etc/hostapd/hostapd.conf' for reading.
+[24160.240889] systemd[1]: hostapd.service: Failed with result 'exit-code'.
+[24161.802413] systemd[1]: Stopped Access point and authentication server for Wi-Fi and Ethernet.
+RestartUSec=2s
+MainPID=0
+NRestarts=10734
+ActiveState=inactive
+SubState=dead
+UnitFileState=enabled
+
+--- 60 s each, auto-restart, check_uart_timing.py (selected counts) ---
+cpu0-7.csv planned=6000 tx=5957 matched=5957 on_time=5952 late=5 skipped=43 timeout=0
+within +/-15ms: abnormal=24/24 all=57/5976
+cpu1.csv planned=6000 tx=5965 matched=5965 on_time=5940 late=25 skipped=35 timeout=0
+within +/-15ms: abnormal=25/25 all=43/5965
+cpu2-3.csv planned=6000 tx=5971 matched=5971 on_time=5945 late=26 skipped=29 timeout=0
+within +/-15ms: abnormal=25/26 all=56/5971
+cpu4.csv planned=6000 tx=6000 matched=6000 on_time=6000 late=0 skipped=0 timeout=0
+within +/-15ms: abnormal=0/0 all=81/6000
+cpu5-6.csv planned=6000 tx=5995 matched=5995 on_time=5990 late=5 skipped=5 timeout=0
+within +/-15ms: abnormal=5/5 all=76/5995
+cpu5.csv planned=6000 tx=5995 matched=5995 on_time=5990 late=5 skipped=5 timeout=0
+within +/-15ms: abnormal=5/5 all=76/5995
+cpu6.csv planned=6000 tx=6000 matched=6000 on_time=6000 late=0 skipped=0 timeout=0
+within +/-15ms: abnormal=0/0 all=78/6000
+
+--- CPU0-7, 1800 s, auto-restart stopped ---
+2026-12-20T20:18:47+0800
+RestartUSec=2s
+MainPID=0
+Result=exit-code
+NRestarts=10734
+ActiveState=inactive
+SubState=dead
+UnitFileState=enabled
+cpu=0-7
+Cpus_allowed_list:	0-7
+114:     862182          0          0          0          0          0          0          0     GICv3 366 Level
+Scheduler: SCHED_OTHER priority=0 (inherited)
+UART 921600 8N1 | 100 Hz | 72 bytes/frame | 1800 s | 180000 slots
+Progress 60s: matched=6000 late=0 skipped=0 timeout=0
+Progress 120s: matched=12000 late=0 skipped=0 timeout=0
+Progress 180s: matched=18000 late=0 skipped=0 timeout=0
+Progress 240s: matched=24000 late=0 skipped=0 timeout=0
+Progress 300s: matched=30000 late=0 skipped=0 timeout=0
+Progress 360s: matched=35999 late=1 skipped=1 timeout=0
+Progress 420s: matched=41999 late=1 skipped=1 timeout=0
+Progress 480s: matched=47999 late=1 skipped=1 timeout=0
+Progress 540s: matched=53999 late=1 skipped=1 timeout=0
+Progress 600s: matched=59998 late=2 skipped=2 timeout=0
+Progress 660s: matched=65998 late=2 skipped=2 timeout=0
+Progress 720s: matched=71997 late=3 skipped=3 timeout=0
+Progress 780s: matched=77997 late=3 skipped=3 timeout=0
+Progress 840s: matched=83997 late=3 skipped=3 timeout=0
+Progress 900s: matched=89997 late=3 skipped=3 timeout=0
+Progress 960s: matched=95997 late=3 skipped=3 timeout=0
+Progress 1020s: matched=101997 late=3 skipped=3 timeout=0
+Progress 1080s: matched=107997 late=3 skipped=3 timeout=0
+Progress 1140s: matched=113976 late=3 skipped=23 timeout=1
+Progress 1200s: matched=119976 late=3 skipped=23 timeout=1
+Progress 1260s: matched=125976 late=3 skipped=23 timeout=1
+Progress 1320s: matched=131976 late=3 skipped=23 timeout=1
+Progress 1380s: matched=137976 late=3 skipped=23 timeout=1
+Progress 1440s: matched=143976 late=3 skipped=23 timeout=1
+Progress 1500s: matched=149976 late=3 skipped=23 timeout=1
+Progress 1560s: matched=155976 late=3 skipped=23 timeout=1
+Progress 1620s: matched=161975 late=4 skipped=24 timeout=1
+Progress 1680s: matched=167975 late=4 skipped=24 timeout=1
+Progress 1740s: matched=173975 late=4 skipped=24 timeout=1
+TX=179976 matched=179975 timeout=1 unexpected=0
+CRC=0 length=0 version=0 expired=0 pending=0
+Slots: planned=180000 on_time=179971 late=4 skipped=24 timeout=1
+Skip: pre_expired=0 pre_guard=0 reply_busy=4 timeout_busy=20
+Pre-send: stalls=0 already_expired=0 max_lag=9.568 ms
+RTT ms: mean=2.176 P50=2.170 P99=2.355 max=7.412 >10ms=0
+Worst matched slot 33279: start_lag=9.568 ms RTT=2.952 ms total=12.520 ms
+Slowest RTT slot 52432: submit=0.069 ms after_submit=7.343 ms
+On-time=99.98389% missed=29 allowed=18 target(99.99%)=MISS
+Link=FAIL 10ms=MISS
+Exit status 1
+
+--- check_uart_timing.py CPU0-7, exit 1 ---
+stopped-all.csv planned=180000 tx=179976 matched=179975 on_time=179971 late=4 skipped=24 timeout=1
+accounting=OK link=FAIL 10ms=MISS On-time=99.98389% missed=29 allowed=18 target(99.99%)=MISS
+wake         ms P99=0.365 P99.9=0.467 max=9.568
+submit       ms P99=0.094 P99.9=0.094 max=1.747
+after_submit ms P99=2.311 P99.9=3.092 max=7.343
+rtt          ms P99=2.355 P99.9=3.160 max=7.412
+total        ms P99=2.705 P99.9=3.382 max=12.520
+slot=33279 late wake_ms=9.568 elapsed_ms=12.520 skipped=1
+slot=56657 late wake_ms=9.155 elapsed_ms=12.139 skipped=1
+slot=67246 late wake_ms=8.080 elapsed_ms=10.341 skipped=1
+slot=111497 timeout wake_ms=0.221 elapsed_ms=200.749 skipped=20
+slot=157270 late wake_ms=8.015 elapsed_ms=10.109 skipped=1
+
+--- CPU6 long: start.txt ---
+2026-12-20T20:52:22+0800
+Cpus_allowed_list:	6
+114:    1583423          0          0          0          0          0          0          0     GICv3 366 Level
+NRestarts=10734
+ActiveState=inactive
+SubState=dead
+UnitFileState=enabled
+
+--- CPU6 long: before.txt ---
+bench=1 mode=0 reason=0 boot=3751353996 session=0 last=0 target=(0,0) result=0
+
+--- CPU6 long: count-start.txt ---
+rx=27497166 tx=27496738 frame=0 overrun=0 parity=0 brk=0 buf_overrun=0
+
+--- CPU6 long: uart.txt ---
+Scheduler: SCHED_OTHER priority=0 (inherited)
+UART 921600 8N1 | 100 Hz | 72 bytes/frame | 1800 s | 180000 slots
+Progress 60s: matched=6000 late=0 skipped=0 timeout=0
+Progress 120s: matched=12000 late=0 skipped=0 timeout=0
+Progress 180s: matched=18000 late=0 skipped=0 timeout=0
+Progress 240s: matched=24000 late=0 skipped=0 timeout=0
+Progress 300s: matched=30000 late=0 skipped=0 timeout=0
+Progress 360s: matched=36000 late=0 skipped=0 timeout=0
+Progress 420s: matched=42000 late=0 skipped=0 timeout=0
+Progress 480s: matched=48000 late=0 skipped=0 timeout=0
+Progress 540s: matched=54000 late=0 skipped=0 timeout=0
+Progress 600s: matched=60000 late=0 skipped=0 timeout=0
+Progress 660s: matched=66000 late=0 skipped=0 timeout=0
+Progress 720s: matched=72000 late=0 skipped=0 timeout=0
+Progress 780s: matched=78000 late=0 skipped=0 timeout=0
+Progress 840s: matched=84000 late=0 skipped=0 timeout=0
+Progress 900s: matched=90000 late=0 skipped=0 timeout=0
+Progress 960s: matched=96000 late=0 skipped=0 timeout=0
+Progress 1020s: matched=102000 late=0 skipped=0 timeout=0
+Progress 1080s: matched=108000 late=0 skipped=0 timeout=0
+Progress 1140s: matched=114000 late=0 skipped=0 timeout=0
+Progress 1200s: matched=120000 late=0 skipped=0 timeout=0
+Progress 1260s: matched=126000 late=0 skipped=0 timeout=0
+Progress 1320s: matched=132000 late=0 skipped=0 timeout=0
+Progress 1380s: matched=138000 late=0 skipped=0 timeout=0
+Progress 1440s: matched=144000 late=0 skipped=0 timeout=0
+Progress 1500s: matched=150000 late=0 skipped=0 timeout=0
+Progress 1560s: matched=156000 late=0 skipped=0 timeout=0
+Progress 1620s: matched=162000 late=0 skipped=0 timeout=0
+Progress 1680s: matched=168000 late=0 skipped=0 timeout=0
+Progress 1740s: matched=174000 late=0 skipped=0 timeout=0
+TX=180000 matched=180000 timeout=0 unexpected=0
+CRC=0 length=0 version=0 expired=0 pending=0
+Slots: planned=180000 on_time=180000 late=0 skipped=0 timeout=0
+Skip: pre_expired=0 pre_guard=0 reply_busy=0 timeout_busy=0
+Pre-send: stalls=0 already_expired=0 max_lag=6.834 ms
+RTT ms: mean=2.372 P50=2.380 P99=2.497 max=7.127 >10ms=0
+Worst matched slot 48013: start_lag=6.834 ms RTT=1.945 ms total=8.779 ms
+Slowest RTT slot 13708: submit=0.027 ms after_submit=7.100 ms
+On-time=100.00000% missed=0 allowed=18 target(99.99%)=PASS
+Link=PASS 10ms=PASS
+
+--- CPU6 long: count-end.txt ---
+rx=40457246 tx=40456778 frame=0 overrun=0 parity=0 brk=0 buf_overrun=0
+
+--- CPU6 long: after.txt ---
+bench=1 mode=0 reason=0 boot=3751353996 session=0 last=0 target=(0,0) result=0
+
+--- CPU6 long: end.txt ---
+2026-12-20T21:22:22+0800
+Cpus_allowed_list:	6
+114:    2303589          0          0          0          0          0          0          0     GICv3 366 Level
+NRestarts=10734
+ActiveState=inactive
+SubState=dead
+UnitFileState=enabled
+
+--- CPU6 long: status.txt ---
+exit=0
+
+--- check_uart_timing.py CPU6 --counts --strict, exit 0 ---
+events.csv planned=180000 tx=180000 matched=180000 on_time=180000 late=0 skipped=0 timeout=0
+accounting=OK link=PASS 10ms=PASS On-time=100.00000% missed=0 allowed=18 target(99.99%)=PASS
+wake         ms P99=0.342 P99.9=0.343 max=6.834
+submit       ms P99=0.038 P99.9=0.039 max=0.282
+after_submit ms P99=2.462 P99.9=3.212 max=7.100
+rtt          ms P99=2.497 P99.9=3.246 max=7.127
+total        ms P99=2.768 P99.9=3.485 max=8.779
+TIOCGICOUNT rx=12960080 tx=12960040 errors=0
+
+--- final wrapper 30 s --counts --strict, exit 0 ---
+events.csv planned=3000 tx=3000 matched=3000 on_time=3000 late=0 skipped=0 timeout=0
+accounting=OK link=PASS 10ms=PASS On-time=100.00000% missed=0 allowed=0 target(99.99%)=PASS
+wake         ms P99=0.360 P99.9=0.384 max=1.974
+submit       ms P99=0.069 P99.9=0.093 max=0.838
+after_submit ms P99=2.468 P99.9=3.147 max=3.421
+rtt          ms P99=2.507 P99.9=3.169 max=3.448
+total        ms P99=2.797 P99.9=3.493 max=4.054
+TIOCGICOUNT rx=216080 tx=216040 errors=0

@@ -1,0 +1,36 @@
+UART 921600 8N1 | 100 Hz | 72 bytes/frame | 1800 s | 180000 slots
+Progress 60s: matched=5956 late=0 skipped=44 timeout=0
+Progress 120s: matched=11930 late=4 skipped=70 timeout=0
+Progress 180s: matched=17881 late=7 skipped=119 timeout=0
+Progress 240s: matched=23848 late=8 skipped=152 timeout=0
+Progress 300s: matched=29808 late=9 skipped=192 timeout=0
+Progress 360s: matched=35766 late=11 skipped=234 timeout=0
+Progress 420s: matched=41727 late=12 skipped=273 timeout=0
+Progress 480s: matched=47687 late=12 skipped=313 timeout=0
+Progress 540s: matched=53644 late=13 skipped=356 timeout=0
+Progress 600s: matched=59610 late=17 skipped=390 timeout=0
+Progress 660s: matched=65569 late=20 skipped=431 timeout=0
+Progress 720s: matched=71534 late=25 skipped=466 timeout=0
+Progress 780s: matched=77494 late=27 skipped=506 timeout=0
+Progress 840s: matched=83465 late=32 skipped=535 timeout=0
+Progress 900s: matched=89427 late=36 skipped=573 timeout=0
+Progress 960s: matched=95387 late=36 skipped=613 timeout=0
+Progress 1020s: matched=101347 late=40 skipped=653 timeout=0
+Progress 1080s: matched=107311 late=40 skipped=689 timeout=0
+Progress 1140s: matched=113279 late=46 skipped=721 timeout=0
+Progress 1200s: matched=119245 late=50 skipped=755 timeout=0
+Progress 1260s: matched=125209 late=54 skipped=791 timeout=0
+Progress 1320s: matched=131170 late=56 skipped=830 timeout=0
+Progress 1380s: matched=137142 late=62 skipped=858 timeout=0
+Progress 1440s: matched=143101 late=65 skipped=899 timeout=0
+Progress 1500s: matched=149063 late=69 skipped=937 timeout=0
+Progress 1560s: matched=155028 late=71 skipped=972 timeout=0
+Progress 1620s: matched=160984 late=71 skipped=1016 timeout=0
+Progress 1680s: matched=166948 late=75 skipped=1052 timeout=0
+Progress 1740s: matched=172910 late=75 skipped=1090 timeout=0
+TX=178868 matched=178868 timeout=0 unexpected=0
+CRC=0 length=0 version=0 expired=0 pending=0
+Slots: planned=180000 on_time=178793 late=75 skipped=1132 timeout=0
+RTT ms: mean=2.139 P50=2.073 P99=2.435 max=19.639 >10ms=66
+Worst matched slot 17688: start_lag=0.291 ms RTT=19.639 ms total=19.930 ms
+Link=PASS 10ms=MISS

@@ -1,0 +1,134 @@
+#!/bin/sh
+# status 无硬件写操作。传感器采集和串口查询必须单独请求。
+set -eu
+compatible() {
+    tr '\000' '\n' </proc/device-tree/compatible | grep -qx "$1"
+}
+board() {
+    compatible rockchip,rk3588s-orangepi-5-pro
+}
+imu() {
+    for name in /sys/bus/iio/devices/iio:device*/name; do
+        if [ -r "$name" ] && [ "$(cat "$name")" = rk_mpu6500 ]; then
+            basename "$(dirname "$name")"
+            return 0
+        fi
+    done
+    return 1
+}
+status() {
+    echo "rkbench kernel=$(uname -r)"
+    [ -c /dev/robot_motion ] && [ -c /dev/robot_motion_link ] || return 1
+    /bin/motionctl status || return 1
+    if board; then
+        rc=0
+        if id=$(imu); then echo "MPU6500 $id"; else echo 'MPU6500 missing'; rc=1; fi
+        if [ -c /dev/ttyS3 ]; then echo "UART3 ready"; else echo 'UART3 missing'; rc=1; fi
+        if grep -qsx 'RK3588S GPIO Button' /sys/class/input/input*/name; then
+            echo 'GPIO key ready'
+        else
+            echo 'GPIO key missing'
+            rc=1
+        fi
+        if [ -c /dev/spidev0.0 ]; then echo "SPI0 ready"; else echo 'SPI0 optional overlay off'; fi
+        [ "$rc" = 0 ] || return 1
+    fi
+    echo 'PASS  rkbench status'
+}
+
+# 仅在 QEMU virt 且明确指定自测的启动中运行。实板跳过这两个 init 入口。
+guest() {
+    compatible linux,dummy-virt && flag rkbench.test=1
+}
+flag() {
+    tr ' ' '\n' < /proc/cmdline | grep -Fxq "$1"
+}
+
+# 在专用 RAM 系统中使用空闲 IIO 设备，退出时释放触发器和缓冲区。
+sample() {
+    id=$(imu) || { echo 'MPU6500 missing' >&2; exit 1; }
+    cd "/sys/bus/iio/devices/$id"
+    [ "$(cat buffer/enable)" = 0 ] && [ -z "$(cat trigger/current_trigger)" ] || exit 1
+    echo rk_mpu6500-1-0068 > trigger/current_trigger
+    trap 'echo 0 > buffer/enable; echo > trigger/current_trigger' EXIT
+    echo monotonic > current_timestamp_clock
+    for ch in accel_x accel_y accel_z anglvel_x anglvel_y anglvel_z timestamp; do
+        echo 1 > "scan_elements/in_${ch}_en"
+    done
+    echo 128 > buffer/length
+    echo 100 > sampling_frequency
+    if ! /usr/bin/mpu6500_buffer_test "$id" 3 > /run/imu.log 2>&1; then
+        cat /run/imu.log
+        exit 1
+    fi
+    cat /run/imu.log
+    n=$(awk '/^Received frames/ {print $NF}' /run/imu.log)
+    [ "$n" -gt 0 ] && [ "$n" = "$(cat diag_pushed)" ] &&
+        [ "$(cat diag_read_errors)" = 0 ] && [ "$(cat diag_push_errors)" = 0 ] || exit 1
+    echo 'PASS  IIO capture and push count'
+}
+
+[ "$#" = 1 ] || exit 2
+case "$1" in
+    status)
+        status || { echo 'rkbench: degraded' >&2; exit 1; }
+        ;;
+    query)
+        board && [ -c /dev/ttyS3 ] || exit 1
+        exec /bin/motion_status /dev/ttyS3
+        ;;
+    sample)
+        board || exit 1
+        sample
+        ;;
+    board-once)
+        # 只在明确请求的一次启动里采集。绝不向实板发送控制命令。
+        board && flag rkbench.once=1 || exit 0
+        [ "$PPID" = 1 ] || exit 1
+        rc=0
+        status || rc=1
+        /usr/bin/rkbench sample || rc=1
+        if flag rkbench.query=1; then
+            /usr/bin/rkbench query || rc=1
+        fi
+        echo "rkbench board result=$rc"
+        if flag rkbench.return=1; then
+            sleep 2
+            reboot -f
+        fi
+        exit "$rc"
+        ;;
+    qemu-test)
+        guest || exit 0
+        # 保持 init 作为父进程，复用专用虚拟机里的 PTY 故障用例。
+        [ "$PPID" = 1 ] || exit 1
+        [ ! -e /sys/module/rk_pwm_ctrl ]
+        [ ! -e /sys/module/rk_spi_loop ]
+        /usr/bin/spi_loop_test --selftest
+        # 只在无物理设备的客体中检查其他模块的装卸和两帧 IIO 数据回放。
+        dir=/lib/modules/$(uname -r)/extra
+        for mod in gpio_button rk_mpu6500 rk_spi_loop; do
+            insmod "$dir/$mod.ko"
+            rmmod "$mod"
+        done
+        echo 'PASS  GPIO IIO SPI module load and unload'
+        {
+            dd if=/dev/zero bs=16 count=1 2>/dev/null
+            printf '\001\000\000\000\000\000\000\000'
+            dd if=/dev/zero bs=16 count=1 2>/dev/null
+            printf '\201\226\230\000\000\000\000\000'
+        } | /usr/bin/mpu6500_buffer_test --replay 100
+        echo "BEGIN  rkbench PTY"
+        exec /usr/libexec/robot_motion_test
+        ;;
+    qemu-finish)
+        guest || exit 0
+        [ "$PPID" = 1 ] || exit 1
+        /etc/init.d/S60rkbench stop
+        [ ! -e /dev/robot_motion ] && [ ! -e /dev/robot_motion_link ] || exit 1
+        /etc/init.d/S60rkbench start
+        echo 'PASS  rkbench restart'
+        poweroff -f
+        ;;
+    *) echo "Usage: rkbench status|query|sample" >&2; exit 2 ;;
+esac

@@ -1,0 +1,23 @@
+2026-12-21T09:45:44+08:00
+5.10.160-rockchip-rk3588
+113:          0          0          0          0          0          0          0          0     GICv3 358 Level     feb00000.spi
+spi0.0 original_mode=0 bpw=8 limit_hz=50000000
+mode=0 requested_hz=500000 frames=272 bytes=99680 elapsed_us=1696218 max_ioctl_us=66011
+mode=0 requested_hz=1000000 frames=272 bytes=99680 elapsed_us=888484 max_ioctl_us=33304
+mode=0 requested_hz=4000000 frames=272 bytes=99680 elapsed_us=269131 max_ioctl_us=8588
+mode=0 requested_hz=8000000 frames=272 bytes=99680 elapsed_us=145841 max_ioctl_us=4661
+mode=3 requested_hz=500000 frames=272 bytes=99680 elapsed_us=1640520 max_ioctl_us=65689
+mode=3 requested_hz=1000000 frames=272 bytes=99680 elapsed_us=883251 max_ioctl_us=33394
+mode=3 requested_hz=4000000 frames=272 bytes=99680 elapsed_us=261001 max_ioctl_us=8562
+mode=3 requested_hz=8000000 frames=272 bytes=99680 elapsed_us=148962 max_ioctl_us=4654
+PASS  spidev external loop: frames=2176 restored_mode=0
+spidev messages=2176 transfers=2176 bytes=797440 bytes_tx=797440 bytes_rx=797440 errors=0 timedout=0
+113:       1280          0          0          0          0          0          0          0     GICv3 358 Level     feb00000.spi
+runs=1 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+runs=2 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+runs=3 status=0 passed=17 bytes=6230 len=4096 actual=4096 mismatch=-1
+rk_spi_loop messages=51 transfers=51 bytes=18690 bytes_tx=18690 bytes_rx=18690 errors=0 timedout=0
+113:       1310          0          0          0          0          0          0          0     GICv3 358 Level     feb00000.spi
+PASS  SPI0 external loop and kernel counters
+PASS  spidev restored, override empty, module absent
+Final status 0

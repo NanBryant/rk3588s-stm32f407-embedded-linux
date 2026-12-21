@@ -1,0 +1,54 @@
+--- board.log ---
+Capture 100hz-1800s (100 Hz, 1800 s)
+run hz seconds frames bytes estimated_missing irqs handlers read_errors push_errors pushed
+100hz-1800s 100 1800 180312 4327488 0 180312 180312 0 0 180312
+Final status 0
+
+--- kernel.txt (current probe) ---
+[21431.300871] rk_mpu6500 1-0068: WHO_AM_I=0x70 accel=(3644,5746,-14647) gyro=(-592,249,-83)
+[21431.304055] rk_mpu6500 1-0068: data ready IRQ: 177
+[21431.306722] rk_mpu6500 1-0068: IIO trigger and buffer registered
+
+--- IRQ before/after ---
+177:       8894          0          0          0          0          0          0          0  rockchip_gpio_irq  11 Edge      rk_mpu6500-drdy
+177:     189206          0          0          0          0          0          0          0  rockchip_gpio_irq  11 Edge      rk_mpu6500-drdy
+
+--- 100hz-1800s.log (after capture) ---
+diag_irqs=180312
+diag_handlers=180312
+diag_read_errors=0
+diag_push_errors=0
+diag_pushed=180312
+diag_max_irq_gap_ns=10202903
+diag_max_thread_lag_ns=396951
+diag_max_read_ns=2079544
+
+===== Capture result =====
+Target rate       : 100 Hz
+Received frames   : 180312
+Timestamp rate    : 100.17 Hz
+Mean interval     : 9.983 ms
+Min / Max interval: 9.766 / 10.204 ms
+Peak after frame  : 175237
+Interval stddev   : 0.023 ms
+Estimated missing : 0
+Elapsed wall time : 1800.007 s
+Receive rate      : 100.17 frames/s
+
+--- cleanup ---
+loaded_by_test=1 cleanup_failed=0 test_status=0
+
+--- mpu6500_buffer_test --replay 100 ---
+Target rate       : 100 Hz
+Received frames   : 180312
+Timestamp rate    : 100.17 Hz
+Mean interval     : 9.983 ms
+Min / Max interval: 9.766 / 10.204 ms
+Peak after frame  : 175237
+Interval stddev   : 0.023 ms
+Estimated missing : 0
+
+--- check_opi_results.py --iio-long ---
+Interval ms: min=9.766 P99=10.066 P99.9=10.108 peak_after=175237
+100hz-1800s    frames=180312 irq_delta=180312 Hz=100.17 max_ms=10.204 estimated_missing=0
+PASS  IIO: 180312 timestamps, IRQ and buffer counts

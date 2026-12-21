@@ -1,0 +1,7 @@
+*.sh text eol=lf
+*.patch text eol=lf
+Makefile text eol=lf
+*.mk text eol=lf
+bsp/buildroot-external/package/rkbench/S60rkbench text eol=lf
+bsp/buildroot-external/package/rkbench/rkbench text eol=lf
+firmware/stm32f407/uart_peer/Drivers/** linguist-vendored

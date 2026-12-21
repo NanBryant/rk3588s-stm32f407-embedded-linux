@@ -1,0 +1,12 @@
+UART 230400 8N1 | 500 samples/size | 10 warmups/size
+Loopback latency (ms)
+Bytes      Wire       Min      Mean       P50       P95       P99       Max
+    8     0.347     0.605     0.755     0.761     0.815     0.826     0.840
+   64     2.778     3.281     3.433     3.340     3.732     3.793     3.837
+  256    11.111    12.408    12.767    12.717    12.934    13.100    23.790
+Streaming 262144 bytes ...
+Verified     262144 bytes in 12.587 s
+Throughput   20827.2 B/s (20.34 KiB/s)
+Nominal      23040 B/s
+Utilization  90.40%
+PASS  All received bytes matched
